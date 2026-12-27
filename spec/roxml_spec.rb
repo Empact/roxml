@@ -55,6 +55,18 @@ describe ROXML, "#xml" do
     xml_reader :name
   end
 
+  it "appends each serialized object to a shared builder and still returns its node" do
+    builder = +""
+    ["Ada", "Grace"].each do |name|
+      contributor = Contributor.from_xml("<contributor><name>#{name}</name></contributor>")
+      node = contributor.to_xml(:builder => builder)
+      expect(node.name).to eq("contributor")
+    end
+
+    doc = ROXML::XML.parse_string("<contributors>#{builder}</contributors>")
+    expect(ROXML::XML.search(doc.root, "contributor/name").map(&:content)).to eq(["Ada", "Grace"])
+  end
+
   class BookWithContributions
     include ROXML
 

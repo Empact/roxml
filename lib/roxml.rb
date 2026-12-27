@@ -36,6 +36,8 @@ module ROXML # :nodoc:
         if params[:namespaces]
           params[:namespaces].each { |prefix, url| root.add_namespace_definition(prefix, url) }
         end
+        # ActiveSupport serializes collections by passing the same builder to each item.
+        params[:builder] << root.to_s if params[:builder]
       end
     end
   end
